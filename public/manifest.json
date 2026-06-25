@@ -1,0 +1,21 @@
+{
+  "name": "Zoya AI",
+  "short_name": "Zoya",
+  "description": "Zoya - The Sassy Indian AI Assistant",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#8b5cf6",
+  "icons": [
+    {
+      "src": "https://api.dicebear.com/7.x/bottts/svg?seed=Zoya&backgroundColor=8b5cf6",
+      "sizes": "192x192",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "https://api.dicebear.com/7.x/bottts/svg?seed=Zoya&backgroundColor=8b5cf6",
+      "sizes": "512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}

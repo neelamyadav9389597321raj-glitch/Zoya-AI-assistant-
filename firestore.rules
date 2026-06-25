@@ -1,0 +1,90 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: users
+    // Document ID: {userId}
+    // Fields:
+    //   - uid: string (required)
+    //   - name: string (required)
+    //   - preferences: map (optional)
+    //   - createdAt: timestamp (optional)
+    //
+    // Collection: users/{userId}/conversations
+    // Document ID: history
+    // Fields:
+    //   - uid: string (required)
+    //   - messages: list (required)
+    //   - updatedAt: timestamp (optional)
+    // Collection: users/{userId}/memories
+    // Document ID: {memoryId}
+    // Fields:
+    //   - fact: string (required)
+    //   - category: string (optional)
+    //   - timestamp: timestamp (optional)
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "neelamyadav9389597321raj@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'name']) &&
+             data.uid is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['uid', 'messages']) &&
+             data.uid is string &&
+             data.messages is list && data.messages.size() <= 200;
+    }
+
+    function isValidMemory(data) {
+      return data.keys().hasAll(['fact']) &&
+             data.fact is string && data.fact.size() > 0 && data.fact.size() < 1000;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data);
+      allow update: if (isOwner(userId) || isAdmin()) && isValidUser(request.resource.data);
+      
+      match /conversations/history {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidConversation(request.resource.data);
+        allow update: if (isOwner(userId) || isAdmin()) && isValidConversation(request.resource.data);
+      }
+
+      match /memories/{memoryId} {
+        allow read: if isOwner(userId) || isAdmin();
+        allow create: if isOwner(userId) && isValidMemory(request.resource.data);
+        allow update: if (isOwner(userId) || isAdmin()) && isValidMemory(request.resource.data);
+        allow delete: if isOwner(userId) || isAdmin();
+      }
+    }
+  }
+}
