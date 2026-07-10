@@ -1,11 +1,12 @@
 export async function playPCM(base64Data: string): Promise<void> {
+  let audioCtx: AudioContext | null = null;
   try {
     const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
     if (!AudioContextClass) {
       console.warn("AudioContext not supported");
       return;
     }
-    const audioCtx = new AudioContextClass({ sampleRate: 24000 });
+    audioCtx = new AudioContextClass({ sampleRate: 24000 });
     const binaryString = atob(base64Data);
     const len = binaryString.length;
     const bytes = new Uint8Array(len);
@@ -24,9 +25,17 @@ export async function playPCM(base64Data: string): Promise<void> {
     source.start();
     
     return new Promise<void>(resolve => {
-      source.onended = () => resolve();
+      source.onended = () => {
+        if (audioCtx) {
+          audioCtx.close().catch(e => console.error("Error closing audio context:", e));
+        }
+        resolve();
+      };
     });
   } catch (error) {
     console.error("Error playing audio:", error);
+    if (audioCtx) {
+      audioCtx.close().catch(e => console.error("Error closing audio context on failure:", e));
+    }
   }
 }

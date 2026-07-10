@@ -1,7 +1,10 @@
 {
-  "name": "  Zoya - AI Voice Assistant created by Nikhil ",
+  "name": "Zoya - AI Voice Assistant created by Nikhil",
   "description": "A sassy, witty, and intelligent Indian female AI voice assistant.",
   "requestFramePermissions": [
     "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }
